@@ -19,7 +19,9 @@
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "tailwind-merge": "^3.6.0",
-    "three": "^0.180.0"
+    "three": "^0.180.0",
+    "three-stdlib": "^2.36.1",
+    "torph": "^0.2.0"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

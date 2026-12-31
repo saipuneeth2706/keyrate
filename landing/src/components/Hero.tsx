@@ -2,17 +2,29 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
+import { TextMorph } from "torph/react";
+import { blur } from "torph/plugins/blur";
 import { Scene } from "./HeroScene";
 import { Scales } from "@/components/ui/scales";
 import { Tooltip } from "@/components/ui/tooltip-card";
 
-const COMMAND = "npx keyrate@latest";
+const RUNNERS = ["npx", "pnpm dlx", "yarn dlx", "bunx"] as const;
+const PACKAGE = "keyrate@latest";
 
 export function Hero() {
   const [mounted, setMounted] = useState(false);
   const [isDesktop, setIsDesktop] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [runnerIndex, setRunnerIndex] = useState(0);
   const copyTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const command = `${RUNNERS[runnerIndex]} ${PACKAGE}`;
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setRunnerIndex((i) => (i + 1) % RUNNERS.length);
+    }, 1750);
+    return () => clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     setMounted(true);
@@ -30,10 +42,10 @@ export function Hero() {
 
   const copyCommand = async () => {
     try {
-      await navigator.clipboard.writeText(COMMAND);
+      await navigator.clipboard.writeText(command);
     } catch {
       const textarea = document.createElement("textarea");
-      textarea.value = COMMAND;
+      textarea.value = command;
       textarea.style.position = "fixed";
       textarea.style.opacity = "0";
       document.body.appendChild(textarea);
@@ -60,7 +72,7 @@ export function Hero() {
         </div>
       )}
 
-      <div className="hero-content flex h-dvh flex-col items-center justify-center gap-2 text-center md:absolute md:inset-x-0 md:bottom-0 md:h-auto md:justify-center md:gap-1 md:p-6 md:pb-8">
+      <div className="hero-content flex h-dvh flex-col items-center justify-center gap-2 pb-16 text-center md:absolute md:inset-x-0 md:bottom-0 md:h-auto md:justify-center md:gap-1 md:p-6 md:pb-24">
         <h1 className="text-3xl font-bold text-slate-900 md:text-4xl">
           Practise typing from your terminal
         </h1>
@@ -96,8 +108,9 @@ export function Hero() {
           for silky animations. Copy this command to get started.
         </div>
         <div className="mt-2 flex items-center border border-slate-300 bg-white/80 shadow-lg backdrop-blur-sm">
-            <code className="px-4 py-3 text-sm font-medium text-slate-900">
-              {COMMAND}
+            <code className="px-4 py-3 font-sans text-lg font-normal whitespace-nowrap text-slate-900 md:text-2xl">
+              <TextMorph plugins={[blur()]}>{RUNNERS[runnerIndex]}</TextMorph>{" "}
+              {PACKAGE}
             </code>
           <button
             type="button"
